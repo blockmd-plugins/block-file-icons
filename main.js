@@ -98,6 +98,7 @@ class FileIconsPlugin {
     this.dataDir = '';
     this.locale = 'zh';
     this.kvTooltip = false;
+    this.confirmClearAll = false;
     this.prefs = { picker: true, sync_tabs: true };
     this.iconCatalog = loadIconCatalog();
   }
@@ -288,9 +289,28 @@ class FileIconsPlugin {
       notebookCard.meta = notebookMeta;
     }
 
+    const dataCard = {
+      id: 'data',
+      title: this.tr('数据', 'Data'),
+      items: [
+        {
+          kind: 'actions',
+          buttons: [
+            {
+              id: 'clear_all',
+              label: this.confirmClearAll
+                ? this.tr('再点一次确认清除', 'Click again to confirm')
+                : this.tr('清除所有笔记本的图标', 'Clear Icons in All Notebooks'),
+              variant: 'danger',
+            },
+          ],
+        },
+      ],
+    };
+
     const page = {
       title: this.tr('自定义图标', 'Custom Icons'),
-      cards: [displayCard, notebookCard],
+      cards: [displayCard, notebookCard, dataCard],
     };
     if (status) {
       page.status = status;
@@ -316,6 +336,7 @@ class FileIconsPlugin {
 
     if (method === 'plugin.render') {
       this.validateSurface(params);
+      this.confirmClearAll = false;
       const values = params.values;
       let accepted;
       if (isPlainObject(values) && Object.keys(values).length > 0) {
@@ -352,6 +373,33 @@ class FileIconsPlugin {
     if (method === 'plugin.action') {
       this.validateSurface(params);
       const actionId = String(params.action_id || '');
+      if (actionId === 'clear_all') {
+        if (!this.confirmClearAll) {
+          this.confirmClearAll = true;
+          const state = this.getSidebarState();
+          return { ok: true, values: { ...this.prefs }, page: this.buildPage(state) };
+        }
+        this.confirmClearAll = false;
+        let cleared = 0;
+        try {
+          const res = callHost('host.sidebar.set_file_icons', { clear_all: true });
+          cleared = isPlainObject(res) ? Number(res.count) || 0 : 0;
+        } catch (err) {
+          if (!isHostMethodNotFound(err)) {
+            throw err;
+          }
+        }
+        const state = this.getSidebarState();
+        const status = this.tr(`已清除 ${cleared} 个自定义图标`, `Cleared ${cleared} custom icons`);
+        return {
+          ok: true,
+          tone: 'success',
+          values: { ...this.prefs },
+          page: this.buildPage(state, status),
+          status,
+        };
+      }
+      this.confirmClearAll = false;
       if (actionId === 'reset_notebook') {
         try {
           callHost('host.sidebar.set_file_icons', { clear: true });
