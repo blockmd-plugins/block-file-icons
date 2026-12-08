@@ -9,7 +9,7 @@ const SETTINGS_PAGE_SURFACE = 'settings_page';
 const SUPPORTED_SURFACES = new Set([SETTINGS_PAGE_SURFACE]);
 const ICON_PACK_PATH = '/plugin/icons.json';
 const CHINESE_TEXT = /[\u3000-\u303f\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff00-\uffef]/;
-const PREF_KEYS = ['picker', 'sync_tabs'];
+const PREF_KEYS = ['picker', 'context_menu', 'sync_tabs'];
 
 const TINT_LABELS = {
   none: ['原色', 'Default'],
@@ -70,9 +70,10 @@ function loadIconCatalog() {
   }
 }
 
-function cleanPrefs(raw, fallback = { picker: true, sync_tabs: true }) {
+function cleanPrefs(raw, fallback = { picker: true, context_menu: true, sync_tabs: true }) {
   const base = {
     picker: Boolean(fallback.picker),
+    context_menu: Boolean(fallback.context_menu),
     sync_tabs: Boolean(fallback.sync_tabs),
   };
   if (isPlainObject(raw)) {
@@ -99,7 +100,7 @@ class FileIconsPlugin {
     this.locale = 'zh';
     this.kvTooltip = false;
     this.confirmClearAll = false;
-    this.prefs = { picker: true, sync_tabs: true };
+    this.prefs = { picker: true, context_menu: true, sync_tabs: true };
     this.iconCatalog = loadIconCatalog();
   }
 
@@ -185,6 +186,12 @@ class FileIconsPlugin {
           id: 'picker',
           label: this.tr('点击笔记本与侧栏图标更换', 'Click notebook and sidebar icons to change'),
           value: Boolean(this.prefs.picker),
+        },
+        {
+          kind: 'switch',
+          id: 'context_menu',
+          label: this.tr('侧栏右键菜单显示更换图标', 'Show Change Icon in sidebar context menu'),
+          value: Boolean(this.prefs.context_menu),
         },
         {
           kind: 'switch',

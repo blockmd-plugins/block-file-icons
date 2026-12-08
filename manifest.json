@@ -23,8 +23,8 @@
   ],
   "permission_reasons": {
     "storage": {
-      "zh": "记住点击更换图标和同步标签页图标的开关状态",
-      "en": "Remember your click-to-pick and tab icon sync settings"
+      "zh": "记住点击更换图标、右键菜单和标签页同步的开关状态",
+      "en": "Remember click-to-pick, context menu, and tab icon sync settings"
     },
     "ui:sidebar": {
       "zh": "读取并更换笔记本、侧栏笔记和文件夹的自定义图标",
@@ -44,6 +44,7 @@
         },
         "pack": "icons.json",
         "picker": true,
+        "context_menu": true,
         "sync_tabs": true
       }
     ]
